@@ -1,0 +1,132 @@
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# GrowthLM — carnet de bord\n",
+    "\n",
+    "Ce carnet monte Google Drive et vérifie que les fichiers survivent à une coupure de session.\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## 1. Monter Google Drive\n",
+    "\n",
+    "Une session Colab est effacée dès qu'elle se ferme. Drive, lui, persiste.\n",
+    "Tout ce qui coûte cher à calculer doit y être écrit.\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "metadata": {},
+   "source": [
+    "from google.colab import drive\n",
+    "drive.mount('/content/drive')\n",
+    "\n",
+    "BASE = '/content/drive/MyDrive/GrowthLM'\n",
+    "print('Drive monté. Dossier de travail :', BASE)\n"
+   ],
+   "outputs": [],
+   "execution_count": null
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## 2. Créer l'arborescence\n",
+    "\n",
+    "Quatre dossiers, un par nature de fichier. Ne pas tout mettre au même endroit :\n",
+    "dans trois semaines tu ne sauras plus quel fichier a produit quel résultat.\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "metadata": {},
+   "source": [
+    "import os\n",
+    "\n",
+    "for d in ['data', 'embeddings', 'models', 'results']:\n",
+    "    os.makedirs(f'{BASE}/{d}', exist_ok=True)\n",
+    "\n",
+    "print('Contenu de', BASE)\n",
+    "for d in sorted(os.listdir(BASE)):\n",
+    "    print('   ', d)\n"
+   ],
+   "outputs": [],
+   "execution_count": null
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## 3. Test de persistance\n",
+    "\n",
+    "**Fais ce test pour de vrai.** Exécute la cellule ci-dessous, puis\n",
+    "*Exécution → Redémarrer la session*, remonte le Drive (cellule 1) et lance la\n",
+    "cellule de relecture. Si le texte réapparaît, ton atelier est fiable.\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "metadata": {},
+   "source": [
+    "from datetime import datetime\n",
+    "\n",
+    "with open(f'{BASE}/data/test_persistance.txt', 'w') as f:\n",
+    "    f.write(f'écrit le {datetime.now():%Y-%m-%d %H:%M:%S}')\n",
+    "\n",
+    "print('Fichier écrit. Redémarre la session, puis lance la cellule suivante.')\n"
+   ],
+   "outputs": [],
+   "execution_count": null
+  },
+  {
+   "cell_type": "code",
+   "metadata": {},
+   "source": [
+    "print(open(f'{BASE}/data/test_persistance.txt').read())\n",
+    "print('\\nSi tu vois une date ci-dessus, le test est réussi.')\n"
+   ],
+   "outputs": [],
+   "execution_count": null
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## 4. Vérifier le GPU\n",
+    "\n",
+    "Nécessaire seulement à partir de l'étape 6. *Exécution → Modifier le type\n",
+    "d'exécution → GPU* si la cellule ne renvoie rien.\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "metadata": {},
+   "source": [
+    "!nvidia-smi --query-gpu=name,memory.total --format=csv || echo 'Aucun GPU actif'\n"
+   ],
+   "outputs": [],
+   "execution_count": null
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "name": "python",
+   "version": "3.11"
+  },
+  "colab": {
+   "provenance": []
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 0
+}
