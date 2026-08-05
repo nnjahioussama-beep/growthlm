@@ -30,12 +30,28 @@ cultivable a peu d'intérêt tant qu'on ne sait pas *comment* le cultiver.
 
 | Source | Usage | Licence |
 |---|---|---|
-| [BacDive](https://bacdive.dsmz.de/) | phénotypes de culture mesurés au banc | CC-BY 4.0 |
-| [GTDB R220](https://gtdb.ecogenomic.org/) | taxonomie, qualité des génomes, 120 gènes marqueurs | CC-BY 4.0 |
+| [BacDive](https://bacdive.dsmz.de/) | phénotypes de culture mesurés au banc **et** taxonomie | CC-BY 4.0 |
+| [GTDB R220](https://gtdb.ecogenomic.org/) | séquences des 120 gènes marqueurs universels | CC-BY 4.0 |
 
-Les champs `Genome-based predictions` de BacDive, générés par IA, sont **exclus**
-des étiquettes : les utiliser reviendrait à entraîner un modèle sur les sorties
-d'un autre modèle.
+### Deux décisions de méthode prises dès la collecte
+
+**Les prédictions générées par IA sont exclues.** BacDive expose un champ
+`Genome-based predictions` rempli par des modèles. L'utiliser comme étiquette
+reviendrait à entraîner un modèle sur les sorties d'un autre. Le collecteur ne
+le demande pas.
+
+**Une seule source de taxonomie, du début à la fin.** Chaque fiche BacDive
+contient deux nomenclatures : l'ancienne au premier niveau (`Proteobacteria`) et
+la moderne dans le sous-objet `LPSN` (`Pseudomonadota`). Le collecteur retient
+LPSN, qui coïncide avec celle de GTDB, et trace son choix dans une colonne
+`taxonomy_source`.
+
+Sans cette précaution, un même phylum apparaîtrait sous deux noms. La
+conséquence visible serait une référence base-rate calculée sur des effectifs
+scindés ; la conséquence invisible, plus grave, serait une validation par
+exclusion de phylum vidée de son sens — on croirait retirer un groupe de
+l'entraînement alors que son jumeau y resterait, et le score obtenu serait
+faussement bon sans qu'aucune erreur ne le signale.
 
 ## Méthode
 
@@ -57,9 +73,14 @@ apprend de la physiologie et non de la taxonomie.
 ## Reproduire
 
 ```bash
-python 01_harvest_bacdive.py --test          # essai 30 s
-python 01_harvest_bacdive.py --start 1 --end 200000
+python 01_harvest_bacdive.py --test                      # essai 30 s
+python 01_harvest_bacdive.py --start 1 --end 130000      # collecte (~1 h)
+python 02_explore_labels.py bacdive_phenotypes.csv       # description des étiquettes
 ```
+
+La collecte s'arrête à l'identifiant 130 000 : au-delà, les fiches BacDive ne
+contiennent qu'un nom d'espèce, sans génome ni condition de culture. Vérifié
+directement sur l'API.
 
 ## Ce qui n'a pas marché
 
