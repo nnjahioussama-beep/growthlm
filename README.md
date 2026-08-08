@@ -115,20 +115,35 @@ contiennent qu'un nom d'espèce, sans génome ni condition. Vérifié sur l'API.
 
 ## Ce qui n'a pas marché
 
-Consigné en détail dans [`Rapport_GrowthLM.pdf`](Rapport_GrowthLM.pdf) — quinze
-incidents, leur cause et leur résolution. Les deux plus instructifs :
+Quinze incidents ont été rencontrés et résolus. Les quatre plus instructifs.
 
-**Un motif de repêchage trop large** dans le classement des milieux faisait
-disparaître la catégorie « non déterminé » et gonflait artificiellement la classe
-« riche » de 37 % à 54 %. Des milieux de composition inconnue se retrouvaient
-étiquetés sans justification.
+**Un motif de repêchage trop large.** Dans le classement des milieux, les mots
+`medium`, `agar` et `broth` avaient été ajoutés comme motifs de secours. Comme
+presque tous les noms DSMZ contiennent le mot « medium », la catégorie « non
+déterminé » disparaissait entièrement et la classe « riche » gonflait de 37 % à
+54 %. Des milieux de composition inconnue se retrouvaient étiquetés sans
+justification. Ces motifs ont été retirés.
 
-**Des phyla comptés en double** sous l'ancienne et la nouvelle nomenclature. La
-validation par exclusion de phylum aurait retiré un groupe de l'entraînement en y
-laissant son jumeau, produisant un score flatteur et faux.
+**Des phyla comptés en double.** Onze souches portaient l'ancienne nomenclature.
+`Proteobacteria` et `Pseudomonadota` étaient traités comme deux groupes distincts
+alors qu'il s'agit des mêmes bactéries. La validation par exclusion de phylum
+aurait retiré un groupe de l'entraînement en y laissant son jumeau, produisant un
+score flatteur et faux. Une table de trente correspondances corrige le problème ;
+trois phyla étaient effectivement en double.
 
-Les deux avaient la même signature : aucun message d'erreur, et un résultat rendu
-meilleur qu'il n'était.
+**Trois pannes réseau successives** pendant la collecte : erreur HTTP 504, puis
+lecture interrompue. La cause réelle était le volume — une fiche BacDive pèse
+55 Ko, et cent fiches par requête représentaient 5 Mo d'un coup. Les paquets sont
+passés à quarante fiches, toute exception déclenche une nouvelle tentative avec
+délai doublant, et un lot qui échoue est découpé en deux jusqu'à passer.
+
+**Une collecte poursuivie pour rien.** Au-delà de l'identifiant 120 000, les fiches
+BacDive ne contiennent qu'un nom d'espèce, sans génome ni condition — ce sont des
+dépôts en lot. Vérifié directement sur l'API, la collecte s'arrête désormais à
+130 000, ce qui économise quarante minutes.
+
+Les deux premiers partagent une signature qui les rend dangereux : **aucun message
+d'erreur, et un résultat rendu meilleur qu'il n'était.**
 
 ## Limites connues
 
@@ -144,9 +159,8 @@ rapportées par BacDive proviennent de publications hétérogènes, sur un sièc
 
 ## Documentation
 
-- [`JOURNAL.md`](JOURNAL.md) — les décisions et leurs raisons, dans l'ordre
-- [`Rapport_GrowthLM.pdf`](Rapport_GrowthLM.pdf) — la démarche et les quinze incidents
-- [`Cours_GrowthLM.pdf`](Cours_GrowthLM.pdf) — les notions expliquées depuis zéro
+[`JOURNAL.md`](JOURNAL.md) consigne les décisions et leurs raisons dans l'ordre où
+elles ont été prises, étape par étape.
 
 ## Citer les sources
 
