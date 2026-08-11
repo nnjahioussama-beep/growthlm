@@ -1,0 +1,35 @@
+# ── Données : jamais sur GitHub ──────────────────────────────────────────────
+# GitHub limite les fichiers à 100 Mo et n'est pas fait pour stocker des données.
+# Tout ce qui est volumineux ou régénérable vit sur Google Drive.
+data/
+embeddings/
+models/
+results/
+*.csv
+*.tsv
+*.tsv.gz
+*.tar.gz
+*.faa
+*.fasta
+*.npy
+*.npz
+*.pt
+*.pkl
+
+# Exception : les petits fichiers de résultats qu'on veut versionner
+!results/summary_*.csv
+!data/media_classes.csv
+
+# ── Python ──────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# ── Système ─────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
